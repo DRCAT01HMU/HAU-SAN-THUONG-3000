@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Hậu sản thường - TEAMDRCAT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+            color: #1e3a8a; /* Dark blue text */
+        }
+
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 10vw;
+            color: rgba(30, 58, 138, 0.05);
+            font-weight: 700;
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+        }
+
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+            border: 2px solid #bfdbfe; /* Lighter blue border */
+        }
+
+        .quiz-option:hover {
+            background-color: #dbeafe; /* Hover light blue */
+            border-color: #60a5fa; /* Hover darker blue */
+        }
+        
+        .quiz-option input:checked + label {
+            background-color: #bfdbfe;
+            border-color: #3b82f6;
+            font-weight: 500;
+        }
+
+        /* Result styles */
+        .result-question {
+            border-left-width: 4px;
+        }
+        
+        .correct-answer {
+            background-color: #dcfce7; /* Green for correct */
+            border-color: #22c55e;
+        }
+
+        .user-incorrect {
+            background-color: #fee2e2; /* Red for user's incorrect choice */
+            border-color: #ef4444;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8 relative z-10">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-blue-800 flex items-center justify-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-pink-500"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+                ÔN TẬP CÙNG TEAMDRCAT
+            </h1>
+            <p class="text-lg text-blue-600 mt-2">Chủ đề: Hậu sản thường</p>
+        </header>
+
+        <main id="quiz-container" class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg space-y-8">
+            <!-- Questions will be injected here by JavaScript -->
+        </main>
+        
+        <div id="action-buttons" class="mt-8 text-center">
+            <button id="submit-btn" class="bg-blue-600 text-white font-bold py-3 px-10 rounded-full hover:bg-blue-700 transition-transform transform hover:scale-105 shadow-md text-lg">
+                Nộp bài
+            </button>
+        </div>
+
+        <div id="results-container" class="hidden mt-8">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg text-center">
+                <h2 class="text-2xl sm:text-3xl font-bold text-blue-800">Kết quả bài làm</h2>
+                <p id="score" class="text-xl my-4 font-medium"></p>
+                <div id="score-visual" class="w-full bg-gray-200 rounded-full h-4 mb-6">
+                    <div id="score-bar" class="bg-green-500 h-4 rounded-full" style="width: 0%;"></div>
+                </div>
+                <button id="retry-btn" class="bg-pink-500 text-white font-bold py-3 px-10 rounded-full hover:bg-pink-600 transition-transform transform hover:scale-105 shadow-md text-lg">
+                    Làm lại
+                </button>
+            </div>
+            <div id="review-container" class="mt-8 space-y-6">
+                <!-- Review questions will be injected here -->
+            </div>
+        </div>
+        
+        <footer class="text-center mt-12">
+            <p class="font-bold text-blue-800">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Chọn một câu SAI về thời kỳ hậu sản:",
+                options: [
+                    "Là khoảng thời gian 6 tuần sau sinh",
+                    "Sau thời kỳ hậu sản, tất cả các cơ quan trong cơ thể người phụ nữ sẽ trở về bình thường như trước khi có thai trừ tuyến vú (nếu người phụ nữ này cho con bú)",
+                    "Ở người cho con bú, tử cung co hồi nhanh hơn so với người không cho con bú",
+                    "Sau một tuần hậu sản, không còn sờ rõ được tử cung trên bụng nữa",
+                    "Tình trạng nhiễm trùng tử cung có thể làm cho tử cung co hồi chậm hơn bình thường"
+                ],
+                answer: 3,
+                explanation: "Sau một tuần, đáy tử cung vẫn còn sờ được ở khoảng giữa rốn và xương vệ."
+            },
+            {
+                question: "Giai đoạn tái sinh lớp nội mạc tử cung sau sinh bắt đầu vào khoảng thời gian:",
+                options: ["5 ngày sau sinh", "1 tuần sau sinh", "2 tuần sau sinh", "4 tuần sau sinh", "6 tuần sau sinh"],
+                answer: 2,
+                explanation: "Giai đoạn tái sinh lớp nội mạc tử cung thường bắt đầu vào khoảng 2 tuần sau sinh."
+            },
+            {
+                question: "Trong hậu sản bình thường, cổ tử cung thường khép kín lại vào khoảng:",
+                options: ["3 ngày sau sinh", "1 tuần sau sinh", "2 tuần sau sinh", "4 tuần sau sinh", "6 tuần sau sinh"],
+                answer: 1,
+                explanation: "Cổ tử cung thường khép kín lại sau khoảng 1 tuần hậu sản."
+            },
+            {
+                question: "Trong hậu sản bình thường, ngày thứ 6 sau sinh, vị trí đáy tử cung ở:",
+                options: ["13 cm trên xương vệ", "Dưới rốn 2 cm", "Khoảng giữa rốn và xương vệ", "2 cm trên xương vệ", "Không còn sờ được trên xương vệ"],
+                answer: 2,
+                explanation: "Vào ngày thứ 6, tử cung co hồi và đáy tử cung nằm ở khoảng giữa rốn và xương vệ."
+            },
+            {
+                question: "Đoạn dưới tử cung thu hồi trở lại thành eo tử cung vào khoảng thời điểm nào sau sinh?",
+                options: ["5 ngày", "8 ngày", "14 ngày", "28 ngày", "6 tuần"],
+                answer: 0,
+                explanation: "Đoạn dưới tử cung trở lại thành eo tử cung sau khoảng 5 ngày."
+            },
+            {
+                question: "Chọn một câu ĐÚNG khi nói về sữa non:",
+                options: ["Là một chất không có giá trị dinh dưỡng", "Được chế tiết từ những tháng cuối của thai kỳ", "Chỉ bắt đầu được phân tiết từ những ngày đầu hậu sản", "Chỉ chảy ra ngoài khi vú có hiện tượng lên sữa", "Chứa ít kháng thể"],
+                answer: 1,
+                explanation: "Sữa non rất giàu dinh dưỡng và kháng thể, được sản xuất từ những tháng cuối thai kỳ."
+            },
+            {
+                question: "Thời gian để cơ quan sinh dục của sản phụ trở lại bình thường về mặt giải phẫu, sinh lý gọi là thời kỳ hậu sản. Thời kỳ này bình thường là:",
+                options: ["4 tuần sau khi sinh", "6 tuần sau khi sinh", "8 tuần sau khi sinh", "10 tuần sau khi sinh", "12 tuần sau khi sinh"],
+                answer: 1,
+                explanation: "Thời kỳ hậu sản thường kéo dài 6 tuần (42 ngày) sau sinh."
+            },
+            {
+                question: "Ngay sau khi sinh tử cung của sản phụ có trọng lượng khoảng:",
+                options: ["750gr", "850gr", "1000gr", "1100gr", "1500gr"],
+                answer: 2,
+                explanation: "Ngay sau sinh, tử cung nặng khoảng 1000g."
+            },
+            {
+                question: "Về mặt lâm sàng, trong thời kỳ hậu sản người ta nhận thấy có 3 biểu hiện thay đổi ở thân tử cung, chọn câu ĐÚNG:",
+                options: ["Tử cung co cứng, tử cung co bóp và cầu an toàn", "Tử cung co cứng, hiện tượng đau bụng và cầu an toàn", "Tử cung co cứng, tử cung co bóp và tử cung co hồi", "Tử cung co bóp, tử cung co hồi và cầu an toàn", "Tử cung co hồi biểu hiện bởi đau bụng, tử cung co cứng và cầu an tòn"],
+                answer: 2,
+                explanation: "Ba biểu hiện chính là tử cung co cứng, co bóp và co hồi."
+            },
+            {
+                question: "Điều nào sau đây đúng nhất khi tử cung co cứng sau khi đẻ:",
+                options: [
+                    "Tử cung co cứng trong vài giờ tạo thành một khối chắc, trên lâm sàng tương ứng là cầu an toàn.",
+                    "Tử cung co cứng trong vài giờ tạo thành một khối chắc, trên lâm sàng tương ứng là cầu an toàn, vị trí của đáy tử cung ở ngay dưới rốn.",
+                    "Tử cung co cứng trong vài giờ tạo thành một khối chắc, trên lâm sàng tương ứng là cầu an toàn, vị trí của đáy tử cung ở ngay trên rốn.",
+                    "Tử cung co cứng trong vài giờ tạo thành một khối chắc, trên lâm sàng tương ứng là cầu an toàn, vị trí của đáy tử cung ở ngang rốn. Biểu hiện bởi đau bụng, ra máu và  sản dịch bị đẩy ra ngoài.",
+                    "Các cơn đau khi tử cung co cứng biểu hiện ở người con rạ nhiều hơn ở người con so."
+                ],
+                answer: 1,
+                explanation: "Tử cung co cứng thành cầu an toàn ngay dưới rốn để cầm máu sinh lý."
+            },
+            {
+                question: "Thuốc tránh thai nào được khuyên dùng ở các bà mẹ đang cho con bú:",
+                options: ["Marvelon", "Exluton", "Mercilon", "Tri-regol", "Nordette"],
+                answer: 1,
+                explanation: "Exluton là thuốc tránh thai chỉ chứa progestin, phù hợp cho phụ nữ cho con bú vì không ảnh hưởng đến sự tiết sữa."
+            },
+            {
+                question: "Thế nào gọi là bí tiểu sau đẻ?",
+                options: ["Nếu sau đẻ 12 giờ vẫn chưa đi tiểu được", "Nếu sau đẻ 14 giờ vẫn chưa đi tiểu được", "Nếu sau đẻ 16 giờ vẫn chưa đi tiểu được", "Nếu sau đẻ 18 giờ vẫn chưa đi tiểu được", "Nếu sau đẻ một ngày vẫn chưa đi tiểu được"],
+                answer: 0,
+                explanation: "Bí tiểu sau sinh được định nghĩa là tình trạng không thể tự đi tiểu trong vòng 12 giờ sau sinh."
+            },
+            {
+                question: "Bình thường vào ngày thứ 6 sau đẻ, sản dịch có màu:",
+                options: ["Đỏ thẫm", "Đỏ tươi", "Hồng nhạt", "Dịch nhầy trong"],
+                answer: 2,
+                explanation: "Sản dịch loãng dần và chuyển sang màu hồng nhạt (lờ lờ máu cá) vào khoảng ngày 4-8."
+            },
+            {
+                question: "Chọn một câu SAI về hiện tượng xuống sữa:",
+                options: ["Vú căng tức", "Các tĩnh mạch dưới da vú nổi rõ", "Sốt cao", "Các tuyến sữa phát triển nhiều, to"],
+                answer: 2,
+                explanation: "Hiện tượng xuống sữa có thể gây sốt nhẹ (dưới 38°C), không phải sốt cao."
+            },
+            {
+                question: "Chọn một câu SAI về chăm sóc sau đẻ:",
+                options: [
+                    "Theo dõi sự co hồi tử cung hàng ngày",
+                    "Theo dõi sản dịch hàng ngày",
+                    "Dặn dò sản phụ không giao hợp trong thời kỳ hậu sản",
+                    "Gây táo bón để hạn chế đại tiện, vì đại tiện làm ảnh hưởng đến vết khâu tầng sinh môn."
+                ],
+                answer: 3,
+                explanation: "Cần khuyến khích sản phụ đi đại tiện sớm, tránh táo bón. Gây táo bón là một quan niệm sai lầm và có hại."
+            },
+            {
+                question: "Xác định câu định nghĩa đúng về kinh non:",
+                options: [
+                    "Có kinh trở lại sau thời kỳ hậu sản nhưng lượng kinh ít hơn bình thường",
+                    "Có kinh trở lại sau thời kỳ hậu sản dù còn đang cho con bú",
+                    "Ra máu âm đạo ít vào ngày thứ 12 - 18 hậu sản, khi sản dịch thật sự đã chấm dứt",
+                    "Tình trạng ra máu âm đạo ở bé gái sơ sinh",
+                    "Tất cả các câu trên đều sai"
+                ],
+                answer: 2,
+                explanation: "Kinh non là hiện tượng ra máu ít do niêm mạc tử cung phục hồi sớm, xảy ra sau khi sản dịch đã hết."
+            },
+            {
+                question: "Cấu tạo của sản dịch bao gồm những thành phần sau đây, NGOẠI TRỪ:",
+                options: ["Tế bào màng rụng", "Tế bào màng đệm", "Dịch tiết từ âm đạo, cổ tử cung", "Huyết tương", "Những cục máu nhỏ từ nơi nhau bám"],
+                answer: 1,
+                explanation: "Sản dịch là các chất bong ra từ tử cung, không bao gồm tế bào màng đệm (thuộc về thai)."
+            },
+            {
+                question: "Những thay đổi tổng quát sau đây thường gặp trong thời kỳ hậu sản, NGOẠI TRỪ:",
+                options: ["Sốt nhẹ khi căng sữa", "Mạch hơi chậm trong những ngày đầu sau đẻ", "Hồng cầu, bạch cầu và fibrinogen hơi tăng trong những ngày đầu", "Rét run ngắn hạn sau sinh", "Liệt ruột"],
+                answer: 4,
+                explanation: "Liệt ruột là một tình trạng bệnh lý, không phải là thay đổi sinh lý bình thường trong hậu sản."
+            },
+            {
+                question: "Sau khi sinh, niêm mạc tử cung sẽ trải qua hai giai đoạn để trở lại chức phận của niêm mạc tử cung bình thường. Đó là:",
+                options: ["Giai đoạn thoái triển và giai đoạn phát triển", "Giai đoạn tái sinh và giai đoạn phát triển", "Giai đoạn thoái triển và giai đoạn tái sinh", "Giai đoạn ảnh hưởng bởi estrogen và giai đoạn ảnh hưởng progesteron", "Giai đoạn khong có rụng trứng và giai đoạn rụng trứng."],
+                answer: 0,
+                explanation: "Sự phục hồi niêm mạc tử cung gồm giai đoạn thoái triển (lớp bề mặt hoại tử bong ra) và giai đoạn phát triển (tái tạo lại)."
+            },
+            {
+                question: "“Dưới ảnh hưởng của estrogen và progesteron sau 6 tuần lễ niêm mạc tử cung được phục hồi hoàn toàn và sẽ thực hiện chu kỳ kinh nguyệt đầu tiên nếu không cho con bú.”  Diễn biến của thay đổi này xảy ra vào giai đoạn nào trong thời kỳ hậu sản:",
+                options: ["Giai đoạn thoái triển", "Giai đoạn tái sinh", "Giai đoạn phát triển", "Giai đoạn không có rụng trứng", "Giai đoạn rụng trứng."],
+                answer: 2,
+                explanation: "Đây là mô tả của giai đoạn phát triển, khi niêm mạc tử cung đã được tái tạo hoàn toàn."
+            },
+            {
+                question: "“Xảy ra trong 14 ngày đầu sau đẻ. Lớp bề mặt bị hoại tử và thoát ra ngoài cùng với sản dịch, lớp đáy gồm đáy tuyến vẫn còn nguyên vẹn và là nguồn gốc của niêm mạc tử cung mới.” Diễn biến của thay đổi này xảy ra vào giai đoạn nào trong thời kỳ hậu sản:",
+                options: ["Giai đoạn thoái triển", "Giai đoạn tái sinh", "Giai đoạn phát triển", "Giai đoạn không có rụng trứng", "Giai đoạn rụng trứng."],
+                answer: 0,
+                explanation: "Đây là mô tả của giai đoạn thoái triển, khi lớp niêm mạc cũ bong ra."
+            },
+            {
+                question: "Vài ngày sau đẻ, vú phát triển nhanh, căng to rắn... Cơ chế của hiện tượng xuống sữa là do:",
+                options: [
+                    "Nồng độ estrogen trong máu giảm xuống đột ngột sau đẻ",
+                    "Prolactin được giải phóng và tác dụng lên tuyến sữa gây ra sự tiết sữa",
+                    "Sự tiết sữa được duy trì bởi động tác bú .",
+                    "Câu A và B đều đúng",
+                    "Cả A,B và C đều đúng."
+                ],
+                answer: 4,
+                explanation: "Sự giảm đột ngột estrogen/progesterone sau sinh giúp prolactin hoạt động, kết hợp với động tác bú của trẻ để duy trì sự tiết sữa."
+            },
+            {
+                question: "Câu nào sau đây, KHÔNG phù hợp với sản dịch sau đẻ:",
+                options: [
+                    "Sản dịch là chất dịch chảy ra ngoài âm hộ trong thời kỳ đầu của thời kỳ hậu sản.",
+                    "Sản dịch có thành phần là những mảnh vụn của màng rụng, máu cục và máu loãng, các tế bào và dịch tiết ra từ âm đạo.",
+                    "Ngày thứ 1 và 2 sau đẻ, sản dịch ra nhiều, sau 2 tuần lễ sẽ hết hẳn. Ba tuần sau sinh có thể thấy kinh non do niêm mạc tử cung  đã phục hồi.",
+                    "Sản dịch thường vô trùng, mùi tanh nồng, pH hơi toan, 2 - 3 ngày đầu sản dịch màu đỏ tươi về sau đỏ sẫm.",
+                    "Từ ngày 4 - 8, sản dịch loãng hơn lẫn nhầy lờ lờ máu cá, từ ngày 8 - 12 sản dịch chỉ là chất nhầy, trong."
+                ],
+                answer: 3,
+                explanation: "Sản dịch trong môi trường âm đạo không thể vô trùng, nó có chứa các vi khuẩn thường trú. Nếu có mùi hôi là dấu hiệu nhiễm khuẩn."
+            },
+            {
+                question: "Trong hai giờ đầu sau đẻ, sản phụ phải được theo dõi tại phòng đẻ nhằm mục đích:",
+                options: [
+                    "Theo dõi tình trạng chảy máu",
+                    "Theo dõi mạch, nhiệt độ, huyết áp, toàn trạng",
+                    "Xoa đáy tử cung qua thành bụng để theo dõi khối an toàn tử  cung.",
+                    "Đánh giá trình trạng chảy máu và đờ tử cung sau đẻ. sau đẻ.",
+                    "Theo dõi tình trạng rét run sau đẻ vì mất nhiệt, vãng khuẩn huyết."
+                ],
+                answer: 3,
+                explanation: "Mục đích chính là theo dõi các dấu hiệu sớm của băng huyết sau sinh, đặc biệt là tình trạng chảy máu và co hồi của tử cung (đờ tử cung)."
+            },
+            {
+                question: "Chọn 1 câu SAI về sự co hồi tử cung:",
+                options: [
+                    "Sau đẻ tử cung co hồi trên khớp vệ 13 cm, trung bình mỗi ngày co hồi được 1cm",
+                    "Tử cung của người đẻ con rạ co hồi nhanh hơn so với người đẻ con so",
+                    "Tử cung người đẻ thường co hồi nhanh hơn mổ đẻ",
+                    "Tử cung bị nhiễm khuẩn co hồi chậm hơn TC không bị nhiễm khuẩn"
+                ],
+                answer: 1,
+                explanation: "Cơn co tử cung ở người con rạ mạnh hơn (gây đau hơn) nhưng tốc độ co hồi tổng thể không nhất thiết nhanh hơn người con so."
+            },
+            {
+                question: "Sau đẻ, lỗ trong cổ tử cung thường:",
+                options: ["Đóng sau lỗ ngoài", "Đóng trước lỗ ngoài", "Đóng sau 3 tuần", "Đóng sau 2 tuần"],
+                answer: 1,
+                explanation: "Lỗ trong cổ tử cung sẽ đóng lại trước, trong khi lỗ ngoài có thể không bao giờ đóng khít hoàn toàn như trước khi sinh."
+            },
+            {
+                question: "Trong ngày đầu sau đẻ, cần đặc biệt theo dõi tình trạng:",
+                options: ["Chảy máu sau đẻ", "Nhiễm khuẩn hậu sản", "Xuống sữa", "Trung,đại tiện"],
+                answer: 0,
+                explanation: "Chảy máu sau đẻ (băng huyết) là biến chứng nguy hiểm và thường xảy ra nhất trong 24 giờ đầu."
+            },
+            {
+                question: "Tử cung của thai phụ đã phát triển lên bao nhiêu lần so với khi không mang thai:",
+                options: ["Khoảng 10 lần", "Khoảng 16 lần", "Khoảng 20 lần", "Khoảng 22 lần", "Khoảng 24 lần"],
+                answer: 2,
+                explanation: "Trọng lượng tử cung tăng từ khoảng 50g lên 1000g, tức là khoảng 20 lần."
+            },
+            {
+                question: "Trong thời kỳ hậu sản: Đoạn dưới tử cung ngắn lại và thành eo tử cung vào:",
+                options: ["Ngày thứ 5 sau khi đẻ", "Ngày thứ 5 đến thứ 8 sau khi đẻ", "Ngày thứ 8 đến thứ 12 sau khi đẻ", "Ngày thứ 12 đến 16 sau khi đẻ", "Ngày thứ 20 sau khi đẻ"],
+                answer: 4,
+                explanation: "Mặc dù quá trình bắt đầu sớm, nhưng việc hình thành rõ eo tử cung có thể mất nhiều thời gian hơn, tài liệu có thể khác nhau, nhưng 20 ngày là một mốc được ghi nhận."
+            },
+            {
+                question: "Hiện tượng lâm sàng nào sau đây, không xảy ra trong thời kỳ hậu sản:",
+                options: ["Sự co hồi tử cung", "Sự tống xuất của sản dịch", "Sự tiết sữa", "Trọng lượng cơ thể giảm từ 3 - 5kg", "Hiện tượng kinh nguyệt sau đẻ."],
+                answer: 4,
+                explanation: "Kinh nguyệt chỉ xuất hiện trở lại sau thời kỳ hậu sản, thời điểm tùy thuộc vào việc cho con bú."
+            },
+            {
+                question: "Hãy chọn triệu chứng nào sau đây ĐÚNG nhất cho hiện tượng xuống sữa:",
+                options: [
+                    "Là hiện tượng lâm sàng thường gặp sau khi đẻ với sốt hơi cao, cương vú.",
+                    "Người con so thường xảy ra sớm hơn người con rạ .",
+                    "Nhức đầu, khó chịu, mạch hơi nhanh, sốt nhẹ < 38 C, cảm giác ớn lạnh, hai vú cương to, đau..",
+                    "Nhức đầu, khó chịu, mạch hơi nhanh, sốt nhẹ < 38 C, cảm giác ớn lạnh, hai vú cương to, đau..Hết sốt sau khi sữa được tiết ra.",
+                    "Nhức đầu, khó chịu, mạch hơi nhanh, sốt nhẹ < 38 C, cảm giác ớn lạnh, hai vú cương to, đau. Sau 24 - 48 giờ các triệu chứng mất khi có hiện tượng tiết sữa"
+                ],
+                answer: 4,
+                explanation: "Đây là mô tả đầy đủ nhất, bao gồm các triệu chứng toàn thân và tại chỗ, cũng như thời gian các triệu chứng này biến mất khi sữa bắt đầu được tiết ra."
+            },
+            {
+                question: "Khi kiểm tra bánh rau, điều gì không thật sự cần thiết phải để ý tới:",
+                options: ["Trọng lượng bánh rau", "Bề mặt bánh rau", "Số lượng mạch máu trong dây rốn", "Số lượng múi rau."],
+                answer: 3,
+                explanation: "Việc kiểm tra bề mặt (để chắc chắn không sót rau) và số lượng mạch máu trong dây rốn (phát hiện bất thường) là cực kỳ quan trọng. Số lượng múi rau ít có ý nghĩa lâm sàng bằng việc đảm bảo bánh rau toàn vẹn."
+            }
+        ];
+
+
+        const quizContainer = document.getElementById('quiz-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreElement = document.getElementById('score');
+        const retryBtn = document.getElementById('retry-btn');
+        const reviewContainer = document.getElementById('review-container');
+        const actionButtons = document.getElementById('action-buttons');
+
+        let shuffledQuestions = [];
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function loadQuiz() {
+            // Reset state
+            quizContainer.innerHTML = '';
+            reviewContainer.innerHTML = '';
+            resultsContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            actionButtons.classList.remove('hidden');
+
+            shuffledQuestions = [...quizData];
+            shuffleArray(shuffledQuestions);
+
+            shuffledQuestions.forEach((quizItem, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.classList.add('question-block', 'space-y-4');
+                questionElement.innerHTML = `
+                    <p class="text-lg font-semibold text-blue-900">
+                        <span class="bg-blue-500 text-white rounded-full w-8 h-8 inline-flex items-center justify-center mr-3">${index + 1}</span>
+                        ${quizItem.question}
+                    </p>
+                    <div class="options-group space-y-3 pl-11">
+                        ${quizItem.options.map((option, optionIndex) => `
+                            <div class="quiz-option rounded-lg">
+                                <input type="radio" id="q${index}_o${optionIndex}" name="question${index}" value="${optionIndex}" class="hidden">
+                                <label for="q${index}_o${optionIndex}" class="block p-4 rounded-lg cursor-pointer border-2 border-transparent">
+                                    ${option}
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                quizContainer.appendChild(questionElement);
+            });
+             window.scrollTo(0, 0);
+        }
+
+        function showResults() {
+            let score = 0;
+            const userAnswers = [];
+
+            shuffledQuestions.forEach((quizItem, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                const answer = selectedOption ? parseInt(selectedOption.value) : -1;
+                userAnswers.push(answer);
+                if (answer === quizItem.answer) {
+                    score++;
+                }
+            });
+
+            quizContainer.classList.add('hidden');
+            actionButtons.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+
+            const percentage = (score / shuffledQuestions.length) * 100;
+            scoreElement.innerHTML = `Bạn đã trả lời đúng <span class="font-bold text-green-600 text-2xl">${score}</span> trên <span class="font-bold text-blue-800 text-2xl">${shuffledQuestions.length}</span> câu.`;
+            
+            const scoreBar = document.getElementById('score-bar');
+            setTimeout(() => {
+                scoreBar.style.width = `${percentage}%`;
+            }, 100);
+
+            showReview(userAnswers);
+            window.scrollTo(0, 0);
+        }
+
+        function showReview(userAnswers) {
+            reviewContainer.innerHTML = '';
+            shuffledQuestions.forEach((quizItem, index) => {
+                const userAnswer = userAnswers[index];
+                const reviewElement = document.createElement('div');
+                reviewElement.classList.add('bg-white', 'p-6', 'rounded-xl', 'shadow-md', 'result-question');
+                
+                let borderColorClass = userAnswer === quizItem.answer ? 'border-green-500' : 'border-red-500';
+                reviewElement.classList.add(borderColorClass);
+
+                let optionsHTML = quizItem.options.map((option, optionIndex) => {
+                    let classes = 'p-3 rounded-md border';
+                    if (optionIndex === quizItem.answer) {
+                        classes += ' correct-answer'; // Correct answer
+                    } else if (optionIndex === userAnswer) {
+                        classes += ' user-incorrect'; // User's incorrect choice
+                    } else {
+                        classes += ' bg-gray-50 border-gray-200';
+                    }
+                    return `<div class="${classes}">${option}</div>`;
+                }).join('');
+
+                reviewElement.innerHTML = `
+                    <p class="text-lg font-semibold mb-4">
+                        Câu ${index + 1}: ${quizItem.question}
+                    </p>
+                    <div class="space-y-2">
+                        ${optionsHTML}
+                    </div>
+                    <div class="mt-4 p-3 bg-blue-50 text-blue-800 rounded-lg">
+                        <p><span class="font-bold">Giải thích:</span> ${quizItem.explanation}</p>
+                    </div>
+                `;
+                reviewContainer.appendChild(reviewElement);
+            });
+        }
+
+        submitBtn.addEventListener('click', showResults);
+        retryBtn.addEventListener('click', loadQuiz);
+
+        // Initial load
+        document.addEventListener('DOMContentLoaded', loadQuiz);
+    </script>
+</body>
+</html>
